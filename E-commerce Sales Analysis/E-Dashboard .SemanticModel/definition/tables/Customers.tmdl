@@ -1,0 +1,67 @@
+table Customers
+	lineageTag: 625e7726-d3c2-45df-9193-46a112fcb75d
+
+	column Customer_ID
+		dataType: string
+		lineageTag: fcaff090-f0a7-4aa0-95b0-1263c7a5ec07
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Name
+		dataType: string
+		lineageTag: 673670bc-d1aa-4972-aba3-c6b420eda900
+		summarizeBy: none
+		sourceColumn: Customer_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		dataCategory: City
+		lineageTag: b83e0e77-6601-4c58-acca-2c41c3ae5168
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: a47ec1c2-eac5-4963-86df-868643ad7c99
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Segment
+		dataType: string
+		lineageTag: 542d4bd0-9eef-4ea8-a97d-618f4dcfd823
+		summarizeBy: none
+		sourceColumn: Customer_Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column Signup_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: ec374a77-b05e-4083-955c-dabbec20feff
+		summarizeBy: none
+		sourceColumn: Signup_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\Data Project\E-commerce Sales Analysis\Ecommerce_Sales_Analysis_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Customers", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Customer_ID", type text}, {"Customer_Name", type text}, {"City", type text}, {"State", type text}, {"Customer_Segment", type text}, {"Signup_Date", type date}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

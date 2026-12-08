@@ -1,0 +1,31 @@
+table Data_Dictionary
+	lineageTag: c0214361-10d4-4928-85d9-b37033186bc8
+
+	column Column1
+		dataType: string
+		lineageTag: 28dd5848-b644-4d8e-97f2-6a7742ee22ee
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column2
+		dataType: string
+		lineageTag: 0089cb5b-489c-4d62-a7d2-6db78de54b76
+		summarizeBy: none
+		sourceColumn: Column2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Data_Dictionary = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\Data Project\E-commerce Sales Analysis\Ecommerce_Sales_Analysis_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Data_Dictionary", Kind = "Sheet"]}[Data],
+				  #"Changed column type" = Table.TransformColumnTypes(#"Navigation 1", {{"Column1", type text}, {"Column2", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

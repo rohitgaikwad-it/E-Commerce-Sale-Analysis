@@ -1,0 +1,67 @@
+table Products
+	lineageTag: e1838987-fad3-497f-98f6-cb1ebf35764b
+
+	column Product_ID
+		dataType: string
+		lineageTag: f53991fa-0d63-4150-8617-5a1221a1fa05
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: 50344f9e-44c7-4b12-b32c-f74a386f083b
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a9a32d37-0f66-40e5-9e13-2415cfc2dcf6
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Price_INR
+		dataType: int64
+		formatString: 0
+		lineageTag: c60bb6a3-689b-44b8-b5b7-5ca606e63459
+		summarizeBy: none
+		sourceColumn: Unit_Price_INR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Cost_INR
+		dataType: double
+		lineageTag: 51685e7e-f4fd-4b11-917d-d85db02404d9
+		summarizeBy: none
+		sourceColumn: Unit_Cost_INR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Supplier
+		dataType: string
+		lineageTag: 2ca351e6-177e-4b09-bc19-005c09208e79
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\Data Project\E-commerce Sales Analysis\Ecommerce_Sales_Analysis_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Products", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Product_ID", type text}, {"Product_Name", type text}, {"Category", type text}, {"Unit_Price_INR", Int64.Type}, {"Unit_Cost_INR", type number}, {"Supplier", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

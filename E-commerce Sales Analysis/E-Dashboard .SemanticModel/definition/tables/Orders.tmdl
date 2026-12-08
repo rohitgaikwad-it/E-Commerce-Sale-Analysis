@@ -1,0 +1,139 @@
+table Orders
+	lineageTag: 0a8191a7-8cd6-4ff6-ac17-15294440391e
+
+	column Order_ID
+		dataType: string
+		lineageTag: fbf191c2-3412-497e-9e32-cdf9a7aa3840
+		summarizeBy: none
+		sourceColumn: Order_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a1af989-be86-4c08-ada5-a20379ebd6a6
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_ID
+		dataType: string
+		lineageTag: ec43dbee-d599-4836-9ace-5e9879e55449
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Status
+		dataType: string
+		lineageTag: 10749f9b-d09c-4ebd-8b27-74dc855bbdd9
+		summarizeBy: none
+		sourceColumn: Order_Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Channel
+		dataType: string
+		lineageTag: 5ce0490c-6d8d-4951-9c42-9ef2f7c48c2e
+		summarizeBy: none
+		sourceColumn: Sales_Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Payment_Method
+		dataType: string
+		lineageTag: 78925886-30b9-4165-8e71-73097ff4f95a
+		summarizeBy: none
+		sourceColumn: Payment_Method
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shipping_City
+		dataType: string
+		dataCategory: City
+		lineageTag: 46d8e310-f169-4ef3-bb0d-fa56b8645327
+		summarizeBy: none
+		sourceColumn: Shipping_City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shipping_State
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: d5bc593d-ab47-46fd-8b94-a04cc741a26a
+		summarizeBy: none
+		sourceColumn: Shipping_State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Year = YEAR(Orders[Order_Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f1a2b3c-4d5e-4f6a-8b9c-0d1e2f3a4b5c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter = "Qtr " & QUARTER(Orders[Order_Date])
+		dataType: string
+		lineageTag: 1a2b3c4d-5e6f-4a7b-8c9d-1e2f3a4b5c6d
+		summarizeBy: none
+		sortByColumn: Quarter_Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter_Num = QUARTER(Orders[Order_Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b3c4d5e-6f7a-4b8c-9d0e-2f3a4b5c6d7e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT(Orders[Order_Date], "MMMM")
+		dataType: string
+		lineageTag: 3c4d5e6f-7a8b-4c9d-8e0f-3a4b5c6d7e8f
+		summarizeBy: none
+		sortByColumn: Month_Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Short = FORMAT(Orders[Order_Date], "MMM")
+		dataType: string
+		lineageTag: 4d5e6f7a-8b9c-4d0e-9f1a-4b5c6d7e8f9a
+		summarizeBy: none
+		sortByColumn: Month_Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Num = MONTH(Orders[Order_Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e6f7a8b-9c0d-4e1f-8a2b-5c6d7e8f9a0b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country = "India"
+		dataType: string
+		dataCategory: Country
+		lineageTag: 6f7a8b9c-0d1e-4f2a-9b3c-6d7e8f9a0b1c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\Data Project\E-commerce Sales Analysis\Ecommerce_Sales_Analysis_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Orders", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Order_ID", type text}, {"Order_Date", type datetime}, {"Customer_ID", type text}, {"Order_Status", type text}, {"Sales_Channel", type text}, {"Payment_Method", type text}, {"Shipping_City", type text}, {"Shipping_State", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

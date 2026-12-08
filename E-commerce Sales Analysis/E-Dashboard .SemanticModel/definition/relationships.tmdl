@@ -1,0 +1,12 @@
+relationship AutoDetected_caf65467-ee2e-4913-ad91-977a94234884
+	fromColumn: Order_Items.Order_ID
+	toColumn: Orders.Order_ID
+
+relationship AutoDetected_fcd775ba-a0fb-4bb8-9082-267cb3d971e4
+	fromColumn: Orders.Customer_ID
+	toColumn: Customers.Customer_ID
+
+relationship AutoDetected_3435d256-2805-419c-98b9-3db345238996
+	fromColumn: Order_Items.Product_ID
+	toColumn: Products.Product_ID
+

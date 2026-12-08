@@ -1,0 +1,147 @@
+table Order_Items
+	lineageTag: 3a6c2a31-ea32-4764-bebb-ac6b2a523c38
+
+	measure 'Total Net Sales' = SUM(Order_Items[Net_Sales_INR])
+		formatString: "₹"#,0;-"₹"#,0;"₹"0
+		lineageTag: 7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+
+	measure 'Total Gross Sales' = SUM(Order_Items[Gross_Sales_INR])
+		formatString: "₹"#,0;-"₹"#,0;"₹"0
+		lineageTag: 8b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e
+
+	measure 'Total Profit' = SUM(Order_Items[Profit_INR])
+		formatString: "₹"#,0;-"₹"#,0;"₹"0
+		lineageTag: 9c3d4e5f-6a7b-4c8d-8e9f-1a2b3c4d5e6f
+
+	measure 'Total Quantity' = SUM(Order_Items[Quantity])
+		formatString: #,0
+		lineageTag: 0d4e5f6a-7b8c-4d9e-9f0a-2b3c4d5e6f7a
+
+	measure 'Total Orders' = DISTINCTCOUNT(Orders[Order_ID])
+		formatString: #,0
+		lineageTag: 1e5f6a7b-8c9d-4e0f-8a1b-3c4d5e6f7a8b
+
+	measure AOV = DIVIDE([Total Net Sales], [Total Orders], 0)
+		formatString: "₹"#,0;-"₹"#,0;"₹"0
+		lineageTag: 2f6a7b8c-9d0e-4f1a-9b2c-4d5e6f7a8b9c
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Net Sales], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3a7b8c9d-0e1f-4a2b-8c3d-5e6f7a8b9c0d
+
+	measure 'Avg Discount %' = AVERAGE(Order_Items[Discount_Percent])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4b8c9d0e-1f2a-4b3c-9d4e-6f7a8b9c0d1e
+
+	measure 'Delivered Orders' = CALCULATE(DISTINCTCOUNT(Orders[Order_ID]), Orders[Order_Status] = "Delivered")
+		formatString: #,0
+		lineageTag: 5c9d0e1f-2a3b-4c4d-8e5f-7a8b9c0d1e2f
+
+	measure 'Fulfillment Rate %' = DIVIDE([Delivered Orders], [Total Orders], 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6d0e1f2a-3b4c-4d5e-9f6a-8b9c0d1e2f3a
+
+	column Order_Item_ID
+		dataType: string
+		lineageTag: 853649a9-1140-43e6-9dec-e2cfd32478c9
+		summarizeBy: none
+		sourceColumn: Order_Item_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_ID
+		dataType: string
+		lineageTag: e589efb7-f35c-4ac7-a14a-dc1b437b21c4
+		summarizeBy: none
+		sourceColumn: Order_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_ID
+		dataType: string
+		lineageTag: c80fa91a-7644-4f91-8fc6-f17fc01e4916
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 89e80377-25e6-499f-9299-b7af16285e39
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Price_INR
+		dataType: int64
+		formatString: 0
+		lineageTag: 82c85660-5bad-4c6a-b1ed-cba0ff621e77
+		summarizeBy: sum
+		sourceColumn: Unit_Price_INR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount_Percent
+		dataType: double
+		lineageTag: 648786fa-ea95-4c0e-b523-8f304cdb65eb
+		summarizeBy: sum
+		sourceColumn: Discount_Percent
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Gross_Sales_INR
+		dataType: int64
+		formatString: 0
+		lineageTag: acd353a6-565d-408b-92d8-8a44cec987a7
+		summarizeBy: sum
+		sourceColumn: Gross_Sales_INR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Net_Sales_INR
+		dataType: double
+		lineageTag: 5ee6665f-142f-431b-8099-04f372f27dfa
+		summarizeBy: sum
+		sourceColumn: Net_Sales_INR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Product_Cost_INR
+		dataType: double
+		lineageTag: 5c51c45e-b4a7-4fbf-826d-896cc1a74893
+		summarizeBy: sum
+		sourceColumn: Product_Cost_INR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Profit_INR
+		dataType: double
+		lineageTag: 09e17ae6-96a3-4527-b9dd-0016c12afdf3
+		summarizeBy: sum
+		sourceColumn: Profit_INR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Order_Items = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("D:\Data Project\E-commerce Sales Analysis\Ecommerce_Sales_Analysis_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Order_Items", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Order_Item_ID", type text}, {"Order_ID", type text}, {"Product_ID", type text}, {"Quantity", Int64.Type}, {"Unit_Price_INR", Int64.Type}, {"Discount_Percent", type number}, {"Gross_Sales_INR", Int64.Type}, {"Net_Sales_INR", type number}, {"Product_Cost_INR", type number}, {"Profit_INR", type number}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+
